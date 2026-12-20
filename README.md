@@ -1,3 +1,3 @@
-# New repo
+# Home Page
 
-This repo was created by a Cursor cloud agent.
+Static personal page for Dhamari Trice-Hanson. Open `index.html` in a browser, or serve this folder so `/` returns the page.
