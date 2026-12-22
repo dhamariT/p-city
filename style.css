@@ -1,9 +1,49 @@
 @font-face {
-    font-family: "Fira Mono";
+    font-family: "Site Font";
+    src: url("fonts/light.woff2") format("woff2");
+    font-weight: 300;
     font-style: normal;
-    font-weight: 400;
     font-display: swap;
-    src: url("FiraMono-Regular.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Site Font";
+    src: url("fonts/regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Site Font";
+    src: url("fonts/italic.woff2") format("woff2");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Site Font";
+    src: url("fonts/medium.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Site Font";
+    src: url("fonts/bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Site Font";
+    src: url("fonts/black.woff2") format("woff2");
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
 }
 
 body {
@@ -11,7 +51,9 @@ body {
     padding: 0;
     background: #fff;
     color: #000;
-    font-family: "Roboto Mono", "Fira Mono", Menlo, monospace;
+    font-family: "Site Font", sans-serif;
+    font-weight: 400;
+    font-style: normal;
 }
 
 main {
@@ -22,17 +64,67 @@ main {
     box-sizing: border-box;
 }
 
-.intro,
-.after {
+.about {
     width: 100%;
     max-width: 600px;
+}
+
+.identity {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+img {
+    display: block;
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 8px;
+    flex: none;
+}
+
+h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.muted,
+.prev {
+    color: #666;
+}
+
+.muted {
+    margin: 5px 0 0;
+    font-size: 13px;
+}
+
+p {
+    margin: 18px 0 0;
+    line-height: 1.6;
+}
+
+.now {
+    margin-top: 14px;
+}
+
+.now p {
+    margin: 0 0 6px;
+    line-height: 1.45;
+}
+
+.prev {
+    margin-top: 6px;
 }
 
 .videos {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
-    margin: 16px 0 32px;
+    margin: 28px 0 0;
 }
 
 .videos iframe {
@@ -42,37 +134,37 @@ main {
     border-radius: 8px;
 }
 
-img {
-    display: block;
-    width: 80px;
-    height: 80px;
-    object-fit: cover;
-    object-position: center top;
-    border-radius: 8px;
-    margin-bottom: 16px;
+.hi {
+    border-top: 1px dashed rgba(0, 0, 0, 0.2);
+    margin-top: 28px;
+    padding-top: 16px;
 }
 
-h1 {
-    margin: 0 0 16px;
-    font-size: 36px;
-    font-weight: 400;
+.say {
+    margin: 0;
+    font-weight: 700;
+    font-size: 18px;
 }
 
-p {
-    margin: 0 0 16px;
+.pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border: 1px solid #ccc;
+    border-radius: 999px;
+    text-decoration: none;
+    color: #000;
+    font-size: 14px;
 }
 
 a {
     color: #000;
-}
-
-ul {
-    margin: 0 0 16px;
-    padding-left: 1.25rem;
-}
-
-li {
-    margin: 0 0 4px;
 }
 
 @media (max-width: 768px) {
@@ -87,6 +179,6 @@ li {
     }
 
     h1 {
-        font-size: 28px;
+        font-size: 24px;
     }
 }
