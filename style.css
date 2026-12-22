@@ -1,0 +1,64 @@
+body {
+    background-color: #a87932;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    margin: 0;
+    padding: 1rem;
+}
+
+a {
+    color: rgb(1, 1, 140);
+}
+
+img {
+    display: block;
+    width: 100%;
+    max-width: 32rem;
+    height: auto;
+    outline: 2px solid black;
+    margin-bottom: 1rem;
+}
+
+.introduction,
+.thoughts,
+.contact-info {
+    max-width: 32rem;
+    padding: 1rem;
+    outline: 2px solid black;
+    margin-bottom: 1rem;
+}
+
+.introduction {
+    background-color: #f9f5e2;
+}
+
+.thoughts {
+    background-color: #e3c79d;
+}
+
+.contact-info {
+    background-color: white;
+}
+
+.introduction p,
+.thoughts p,
+.thoughts ul,
+.contact-info p {
+    margin: 0 0 0.75rem 0;
+}
+
+.introduction p:last-child,
+.thoughts ul,
+.contact-info p:last-child {
+    margin-bottom: 0;
+}
+
+ul {
+    padding-left: 1.25rem;
+    line-height: 1.75rem;
+}
+
+li {
+    list-style: square;
+}
