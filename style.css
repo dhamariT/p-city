@@ -54,3 +54,13 @@ ul {
 li {
     margin: 0 0 4px;
 }
+
+@media (max-width: 480px) {
+    main {
+        margin-top: 32px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+}
