@@ -75,9 +75,28 @@ img {
 }
 
 h1 {
-    margin: 0 0 16px;
+    margin: 0;
     font-size: 36px;
     font-weight: 700;
+}
+
+.identity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin: 0 0 16px;
+}
+
+.joobie-mark {
+    display: inline;
+    width: auto;
+    height: 1.05em;
+    margin: 0 0.08em;
+    border-radius: 0;
+    object-fit: contain;
+    object-position: center;
+    vertical-align: -0.22em;
 }
 
 p {
@@ -159,20 +178,106 @@ a {
 }
 
 .now-playing {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0 0 16px;
-    text-decoration: none;
+    position: relative;
+    min-width: 0;
 }
 
 .now-playing[hidden] {
     display: none;
 }
 
-.now-playing img {
-    width: 64px;
-    height: 64px;
+.now-trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: min(100%, 420px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #000;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.now-trigger img,
+.now-song img {
+    width: 36px;
+    height: 36px;
     margin: 0;
     border-radius: 4px;
+    object-fit: cover;
+    object-position: center;
+}
+
+.now-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.2;
+}
+
+.now-copy .label {
+    font-size: 12px;
+}
+
+.now-copy .song {
+    font-size: 14px;
+}
+
+.now-card {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 2;
+    width: 260px;
+    padding: 12px;
+    box-sizing: border-box;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.now-playing:hover .now-card,
+.now-playing:focus-within .now-card,
+.now-playing.open .now-card {
+    display: block;
+}
+
+.now-status {
+    margin: 0 0 10px;
+    max-width: none;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.now-song {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #000;
+    text-decoration: none;
+}
+
+.now-song img {
+    width: 48px;
+    height: 48px;
+}
+
+.now-song span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.now-title {
+    font-weight: 700;
+}
+
+.now-artist {
+    font-size: 14px;
 }
