@@ -57,12 +57,13 @@ async function main() {
     res.end("Done. You can close this tab.");
     const clip = spawnSync(process.platform === "win32" ? "clip" : "pbcopy", { input: data.refresh_token });
     console.log(clip.status === 0
-      ? "Refresh token copied to your clipboard."
+      ? "SUCCESS. Refresh token copied. Now paste it into Orchard with Ctrl+V."
       : "Refresh token:\n" + data.refresh_token);
   });
 
   server.listen(8888, "127.0.0.1", () => {
-    console.log("Open this link and approve access:\n\n" + url + "\n");
+    console.log("A Spotify page is opening in your browser. Click Agree. If it does not open, use this link:\n\n" + url + "\n");
+    if (process.platform === "win32") spawnSync("rundll32", ["url.dll,FileProtocolHandler", url]);
   });
 }
 
