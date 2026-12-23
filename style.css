@@ -157,3 +157,22 @@ a {
         font-size: 28px;
     }
 }
+
+.now-playing {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 16px;
+    text-decoration: none;
+}
+
+.now-playing[hidden] {
+    display: none;
+}
+
+.now-playing img {
+    width: 64px;
+    height: 64px;
+    margin: 0;
+    border-radius: 4px;
+}
