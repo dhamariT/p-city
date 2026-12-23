@@ -1,5 +1,5 @@
-// Fill in with the now-playing app's address once it is deployed.
-const NOW_PLAYING_URL = "";
+// Address of the now-playing app on Orchard.
+const NOW_PLAYING_URL = "https://5d49d5931e-b18542.apps.40-233-21-112.sslip.io/";
 
 async function showTrack() {
   const box = document.getElementById("now-playing");
