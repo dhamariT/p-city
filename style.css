@@ -57,11 +57,55 @@ body {
 }
 
 main {
-    width: 100%;
+    margin: 72px 0 48px;
+}
+
+.column {
     max-width: 1024px;
-    margin: 72px auto 48px;
+    margin: 0 auto;
     padding: 0 1rem;
     box-sizing: border-box;
+}
+
+/* What's playing on Spotify, as wide as the window. ascii.js draws it and reads
+   the character size from the canvas font-size. */
+.ascii {
+    display: block;
+    margin: 0 16px 16px;
+    text-decoration: none;
+}
+
+.ascii[hidden] {
+    display: none;
+}
+
+.ascii canvas {
+    display: block;
+    width: 100%;
+    height: 238px;
+    font-size: 14px;
+}
+
+.now-line {
+    display: block;
+    min-height: 1.4em;
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: right;
+    text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+    .ascii {
+        margin: 0 8px 16px;
+    }
+
+    .ascii canvas {
+        height: auto;
+        aspect-ratio: 2.15;
+        font-size: 8px;
+    }
 }
 
 img {
@@ -75,17 +119,9 @@ img {
 }
 
 h1 {
-    margin: 0;
+    margin: 0 0 16px;
     font-size: 36px;
     font-weight: 700;
-}
-
-.identity {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 16px;
-    margin: 0 0 16px;
 }
 
 .joobie-mark {
@@ -175,110 +211,4 @@ a {
     h1 {
         font-size: 28px;
     }
-}
-
-.now-playing {
-    position: relative;
-    min-width: 0;
-}
-
-.now-playing[hidden] {
-    display: none;
-}
-
-.now-trigger {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    max-width: min(100%, 420px);
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: #000;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-}
-
-.now-trigger img,
-.now-song img {
-    width: 36px;
-    height: 36px;
-    margin: 0;
-    border-radius: 0;
-    object-fit: cover;
-    object-position: center;
-    clip-path: url(#album-squircle);
-}
-
-.now-copy {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    line-height: 1.2;
-}
-
-.now-copy .label {
-    font-size: 12px;
-}
-
-.now-copy .song {
-    font-size: 14px;
-}
-
-.now-card {
-    display: none;
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    z-index: 2;
-    width: 260px;
-    padding: 12px;
-    box-sizing: border-box;
-    background: #fff;
-    border: 1px solid #ddd;
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-}
-
-.now-playing:hover .now-card,
-.now-playing:focus-within .now-card,
-.now-playing.open .now-card {
-    display: block;
-}
-
-.now-status {
-    margin: 0 0 10px;
-    max-width: none;
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-}
-
-.now-song {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: #000;
-    text-decoration: none;
-}
-
-.now-song img {
-    width: 48px;
-    height: 48px;
-}
-
-.now-song span {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-.now-title {
-    font-weight: 700;
-}
-
-.now-artist {
-    font-size: 14px;
 }

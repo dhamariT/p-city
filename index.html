@@ -35,33 +35,20 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="style.css?v=56db7b3fe117">
+<link rel="stylesheet" href="style.css?v=647997cd203e">
 </head>
 <body>
-<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
-<clipPath id="album-squircle" clipPathUnits="objectBoundingBox">
-<path d="M0.5 1 C0.9 1 1 0.9 1 0.5 C1 0.1 0.9 0 0.5 0 C0.1 0 0 0.1 0 0.5 C0 0.9 0.1 1 0.5 1 Z"/>
-</clipPath>
-</svg>
 <main>
+<div class="column">
 <img src="photo.jpg" alt="Dhamari Trice-Hanson">
-<div class="identity">
 <h1>dhamari trice-hanson</h1>
-<div id="now-playing" class="now-playing" hidden>
-<button type="button" class="now-trigger" aria-expanded="false" aria-controls="now-card">
-<img alt="">
-<span class="now-copy"><span class="label"></span><span class="song"></span></span>
-</button>
-<div id="now-card" class="now-card">
-<p class="now-status"></p>
-<a class="now-song" target="_blank" rel="noopener noreferrer">
-<img alt="">
-<span><strong class="now-title"></strong><span class="now-artist"></span></span>
-</a>
-</div>
-</div>
-</div>
 <p><a href="https://github.com/dhamariT">GitHub</a> ~ <a href="https://testbed.engineering">Testbed</a></p>
+</div>
+<a id="now-playing" class="ascii" target="_blank" rel="noopener noreferrer">
+<canvas aria-hidden="true"></canvas>
+<span class="now-line"></span>
+</a>
+<div class="column">
 <p>Hello! My name is Dhamari, from Detroit, Michigan; nowadays I'm studying computer engineering at Kettering University.</p>
 <p>Previously i was a gap year fellow at Hack Club. Hack Club is a worldwide community of high school hackers. There i was inspiring teenagers just like me to build projects by running my own open-source programs.</p>
 <p>I'm into hardware and embedded stuff, and I love cars, especially self-driving and electric ones. Right now I'm working on <a href="https://testbed.engineering">Testbed</a>, and on <img class="joobie-mark" src="joobie-wordmark-dark.svg" alt="joobie">. <img class="joobie-mark" src="joobie-wordmark-dark.svg" alt="joobie"> is a pod that hangs in a frame and can spin. I designed a board that reads how fast the pod is spinning, then nudges it back with short puffs of air.</p>
@@ -75,7 +62,9 @@
 <p>im a pretty friendly guy so if you ever wanna chat my public email is <a href="mailto:tric2033@kettering.edu">tric2033@kettering.edu</a></p>
 <p>i like to talk about projects im working on</p>
 <p>You can find me on <a href="https://github.com/dhamariT">GitHub</a>, <a href="https://github.com/dhamariT">@dhamariT</a>, or over at <a href="https://testbed.engineering">testbed.engineering</a>.</p>
+</div>
 </main>
-<script src="now.js" defer></script>
+<script src="ascii.js" defer></script>
+<script src="now.js?v=bb30c91a8673" defer></script>
 </body>
 </html>
