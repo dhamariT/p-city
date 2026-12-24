@@ -31,6 +31,7 @@ async function showTrack() {
       img.src = track.art || "";
       img.alt = track.title;
     }
+    box.classList.toggle("playing", Boolean(track.playing));
     box.hidden = false;
   } catch {
     box.hidden = true;
