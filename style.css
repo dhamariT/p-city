@@ -67,18 +67,45 @@ main {
     box-sizing: border-box;
 }
 
-/* As wide as the window. ascii.js reads the character size from font-size. */
+/* What's playing on Spotify, as wide as the window. ascii.js draws it and reads
+   the character size from the canvas font-size. */
 .ascii {
-    position: relative;
-    height: 238px;
+    display: block;
     margin: 0 16px 16px;
-    font-size: 14px;
+    text-decoration: none;
+}
+
+.ascii[hidden] {
+    display: none;
 }
 
 .ascii canvas {
     display: block;
     width: 100%;
-    height: 100%;
+    height: 238px;
+    font-size: 14px;
+}
+
+.now-line {
+    display: block;
+    min-height: 1.4em;
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: right;
+    text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+    .ascii {
+        margin: 0 8px 16px;
+    }
+
+    .ascii canvas {
+        height: auto;
+        aspect-ratio: 2.15;
+        font-size: 8px;
+    }
 }
 
 img {
@@ -184,137 +211,4 @@ a {
     h1 {
         font-size: 28px;
     }
-}
-
-/* Sits inside the ASCII piece, which leaves its cells empty. */
-.now-playing {
-    position: absolute;
-    top: calc(50% - 22px);
-    right: 5%;
-    max-width: 30%;
-    padding: 4px;
-}
-
-@media (max-width: 767px) {
-    .ascii {
-        height: auto;
-        aspect-ratio: 2.15;
-        margin: 0 8px 16px;
-        font-size: 8px;
-    }
-
-    .now-playing {
-        top: auto;
-        right: 4px;
-        bottom: 4px;
-        max-width: 48%;
-        box-sizing: border-box;
-    }
-}
-
-.now-playing[hidden] {
-    display: none;
-}
-
-.now-trigger {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: #000;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-}
-
-.now-trigger img,
-.now-song img {
-    width: 36px;
-    height: 36px;
-    margin: 0;
-    border-radius: 0;
-    object-fit: cover;
-    object-position: center;
-    clip-path: url(#album-squircle);
-}
-
-.now-copy {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    line-height: 1.2;
-}
-
-.now-copy .label {
-    font-size: 12px;
-}
-
-.now-copy .song {
-    font-size: 14px;
-}
-
-.now-copy span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.now-card {
-    display: none;
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    z-index: 2;
-    width: 260px;
-    padding: 12px;
-    box-sizing: border-box;
-    background: #fff;
-    border: 1px solid #ddd;
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-}
-
-.now-playing:hover .now-card,
-.now-playing:focus-within .now-card,
-.now-playing.open .now-card {
-    display: block;
-}
-
-.now-status {
-    margin: 0 0 10px;
-    max-width: none;
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-}
-
-.now-song {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: #000;
-    text-decoration: none;
-}
-
-.now-song img {
-    width: 48px;
-    height: 48px;
-}
-
-.now-song span {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-.now-title {
-    font-weight: 700;
-}
-
-.now-artist {
-    font-size: 14px;
 }

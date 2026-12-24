@@ -1,53 +1,108 @@
-// The big ASCII critter. Drawn from scratch each frame: every character cell
-// shoots a straight ray at a handful of ellipsoids and prints what it hits.
-
-// Swap this list to draw something else. Each part is an ellipsoid:
-// at = center, size = radii, both [right, up, toward you]. color = [r, g, b].
-// char pins a part to one character instead of shading it.
-const FUR = [244, 140, 50];
-const CREAM = [252, 206, 150];
-const PINK = [236, 104, 118];
-const INK = [20, 18, 22];
-const TEAL = [0, 160, 160];
-
-const CRITTER = [
-  { at: [0, -0.78, -0.1], size: [0.86, 0.46, 0.5], color: FUR },
-  { at: [0, -0.04, 0], size: [0.72, 0.46, 0.46], color: FUR },
-  { at: [-0.44, 0.34, 0.06], size: [0.17, 0.26, 0.1], color: FUR },
-  { at: [0.44, 0.34, 0.06], size: [0.17, 0.26, 0.1], color: FUR },
-  { at: [-0.44, 0.34, 0.14], size: [0.08, 0.15, 0.05], color: PINK },
-  { at: [0.44, 0.34, 0.14], size: [0.08, 0.15, 0.05], color: PINK },
-  { at: [-0.1, -0.2, 0.38], size: [0.14, 0.1, 0.13], color: CREAM },
-  { at: [0.1, -0.2, 0.38], size: [0.14, 0.1, 0.13], color: CREAM },
-  { at: [0, -0.12, 0.52], size: [0.06, 0.045, 0.04], color: PINK, char: "@" },
-  { at: [-0.3, 0.04, 0.38], size: [0.085, 0.12, 0.07], color: INK, char: "@", blinks: true },
-  { at: [0.3, 0.04, 0.38], size: [0.085, 0.12, 0.07], color: INK, char: "@", blinks: true },
-  { at: [-0.76, -0.04, 0], size: [0.13, 0.26, 0.24], color: TEAL },
-  { at: [0.76, -0.04, 0], size: [0.13, 0.26, 0.24], color: TEAL },
-  // Headphone band, ear to ear over the head.
-  ...Array.from({ length: 21 }, (_, i) => {
-    const a = (Math.PI * (i + 0.5)) / 21;
-    return { at: [0.76 * Math.cos(a), 0.48 * Math.sin(a), 0], size: [0.08, 0.05, 0.08], color: TEAL };
-  }),
-];
+// Draws a Spotify track as one big ASCII piece: the album cover turning side to
+// side, with the song title sliding past behind it. Everything is characters.
 
 const BACKDROP = "N";
-const SHADES = "7xoXZ%&#"; // brightest to darkest
-const VIEW_HEIGHT = 1.12; // how much of the critter's world fits top to bottom
-const LIGHT = [-0.42, 0.62, 0.66];
-const FRAME_MS = 1000 / 15;
+const SHADES = "1x2XZgQHN"; // lightest to darkest
+const COVER_PIXELS = 32;
+const PLAIN = [90, 220, 140]; // title color when there is no art
+const FRAME_MS = 1000 / 24;
 
 const canvas = document.querySelector(".ascii canvas");
-const player = document.getElementById("now-playing");
 const ink = canvas.getContext("2d");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-let grid = null;
+let grid = null; // the character grid, from fit()
+let track = null; // the track being shown
+let cover = null; // its album art, as COVER_PIXELS squared [r, g, b] cells
+let accent = PLAIN; // color of the title, taken from the art
+let title = null; // the title as cells, from drawTitle()
 let onScreen = true;
 let frame = 0;
+let clock = 0;
 let lastDraw = 0;
 
-// Works out the character grid, and which cells the Spotify widget sits in.
+// Called by now.js whenever it hears about a track.
+function showAscii(next) {
+  const newArt = !track || track.art !== next.art;
+  const newTitle = !track || track.title !== next.title;
+  track = next;
+  if (newArt) loadCover(next.art);
+  if (newTitle) drawTitle();
+  if (grid) draw();
+}
+
+function loadCover(url) {
+  const clear = () => {
+    if (track.art !== url) return;
+    cover = null;
+    accent = PLAIN;
+    if (grid) draw();
+  };
+  if (!url) return clear();
+  const img = new Image();
+  img.crossOrigin = "anonymous"; // lets the page read the pixels
+  img.onload = () => {
+    if (track.art !== url) return;
+    const small = document.createElement("canvas");
+    small.width = small.height = COVER_PIXELS;
+    const pen = small.getContext("2d");
+    pen.imageSmoothingQuality = "high";
+    pen.drawImage(img, 0, 0, COVER_PIXELS, COVER_PIXELS);
+    const { data } = pen.getImageData(0, 0, COVER_PIXELS, COVER_PIXELS);
+    cover = [];
+    for (let i = 0; i < data.length; i += 4) cover.push([data[i], data[i + 1], data[i + 2]]);
+    accent = pickAccent(cover);
+    if (grid) draw();
+  };
+  img.onerror = clear;
+  img.src = url;
+}
+
+// The strongest color on the cover, brightened so it stands off the backdrop but
+// kept short of white so it still shows on the page.
+function pickAccent(pixels) {
+  let total = 0;
+  const sum = [0, 0, 0];
+  for (const pixel of pixels) {
+    const high = Math.max(...pixel);
+    const strength = ((high - Math.min(...pixel)) / 255) ** 2 * high + 0.01;
+    total += strength;
+    pixel.forEach((value, i) => (sum[i] += value * strength));
+  }
+  const color = sum.map((value) => value / total);
+  const lift = 255 / Math.max(...color, 1);
+  return color.map((value) => value * lift * 0.72 + 51);
+}
+
+// Prints the title once at grid resolution, so each cell knows how much letter it holds.
+function drawTitle() {
+  if (!grid || !track) return;
+  const { width, height, rows, cellWidth, rowHeight } = grid;
+  const size = Math.min(height * 0.9, width * 0.22);
+  const font = `900 ${size}px "Site Font", sans-serif`;
+  const pad = document.createElement("canvas");
+  let pen = pad.getContext("2d");
+  pen.font = font;
+  const length = pen.measureText(track.title).width + size * 0.8;
+  const fine = 3; // samples per cell, each way
+  const cols = Math.ceil(length / cellWidth);
+  pad.width = cols * fine;
+  pad.height = rows * fine;
+  pen = pad.getContext("2d", { willReadFrequently: true });
+  pen.scale(fine / cellWidth, fine / rowHeight);
+  pen.font = font;
+  pen.textBaseline = "alphabetic";
+  pen.fillText(track.title, 0, height / 2 + size * 0.32);
+  const { data } = pen.getImageData(0, 0, pad.width, pad.height);
+  const cells = new Float32Array(cols * rows);
+  for (let y = 0; y < pad.height; y++) {
+    for (let x = 0; x < pad.width; x++) {
+      cells[Math.floor(y / fine) * cols + Math.floor(x / fine)] += data[(y * pad.width + x) * 4 + 3] / 255 / fine ** 2;
+    }
+  }
+  title = { cells, cols };
+}
+
 function fit() {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -60,56 +115,30 @@ function fit() {
   ink.font = `${rowHeight}px "Courier New", Courier, monospace`;
   ink.textBaseline = "middle";
   const cellWidth = ink.measureText("N").width;
-
-  let hole = null;
-  if (!player.hidden) {
-    const art = canvas.getBoundingClientRect();
-    const box = player.getBoundingClientRect();
-    hole = {
-      left: Math.floor((box.left - art.left) / cellWidth) - 1,
-      right: Math.ceil((box.right - art.left) / cellWidth) + 1,
-      top: Math.floor((box.top - art.top) / rowHeight),
-      bottom: Math.ceil((box.bottom - art.top) / rowHeight),
-    };
-  }
-  grid = {
-    width, height, rowHeight, cellWidth, hole,
-    cols: Math.floor(width / cellWidth),
-    rows: Math.floor(height / rowHeight),
-  };
-  draw(lastDraw);
+  grid = { width, height, rowHeight, cellWidth, cols: Math.floor(width / cellWidth), rows: Math.floor(height / rowHeight) };
+  drawTitle();
+  draw();
 }
 
-function draw(time) {
-  const { width, height, rowHeight, cellWidth, cols, rows, hole } = grid;
-  const t = time / 1000;
-  const playing = player.classList.contains("playing") && !player.hidden;
-  const yaw = Math.sin(t * 0.5) * 0.55;
-  const bob = playing ? Math.abs(Math.sin(t * 5)) * 0.05 : Math.sin(t * 1.6) * 0.015;
-  const blink = t % 4 > 3.85 ? 0.2 : 1;
-  const cos = Math.cos(yaw);
-  const sin = Math.sin(yaw);
-  const unit = height / VIEW_HEIGHT;
-  const centerX = width * 0.36;
-
-  // The view direction and light, turned into the critter's own space.
-  const dir = [sin, 0, -cos];
-  const light = [LIGHT[0] * cos - LIGHT[2] * sin, LIGHT[1], LIGHT[0] * sin + LIGHT[2] * cos];
-
+function draw() {
+  const { width, height, rowHeight, cellWidth, cols, rows } = grid;
+  const view = sleeve(clock, width, height);
+  const slide = Math.floor((clock * height * 0.35) / cellWidth);
+  const start = Math.round((view.home + height * 0.7) / cellWidth);
   ink.clearRect(0, 0, width, height);
   for (let row = 0; row < rows; row++) {
     const y = (row + 0.5) * rowHeight;
-    const v = 0.5 - y / unit + bob;
     let run = "";
     let runColor = "";
     let runStart = 0;
     for (let col = 0; col <= cols; col++) {
       let char = "";
       let color = "";
-      const inHole = hole && col >= hole.left && col < hole.right && row >= hole.top && row < hole.bottom;
-      if (col < cols && !inHole) {
-        const u = ((col + 0.5) * cellWidth - centerX) / unit;
-        [char, color] = cell(u, v, cos, sin, dir, light, blink);
+      if (col < cols) {
+        [char, color] =
+          (cover && coverCell(view, (col + 0.5) * cellWidth, y, cellWidth * 1.3)) ||
+          (title && titleCell(col - start + slide, row, rows)) ||
+          [BACKDROP, "#000"];
       }
       if (color !== runColor) {
         if (run) {
@@ -125,47 +154,61 @@ function draw(time) {
   }
 }
 
-// What one character cell shows: the nearest part it hits, or the backdrop.
-function cell(u, v, cos, sin, dir, light, blink) {
-  if (Math.abs(u) > 1.1) return [BACKDROP, "#000"];
-  let nearest = Infinity;
-  let hit = null;
-  let shade = 0;
-  for (const part of CRITTER) {
-    const [rx, fullHeight, rz] = part.size;
-    const ry = part.blinks ? fullHeight * blink : fullHeight;
-    const ox = (u * cos - part.at[0]) / rx;
-    const oy = (v - part.at[1]) / ry;
-    const oz = (u * sin - part.at[2]) / rz;
-    const dx = dir[0] / rx;
-    const dz = dir[2] / rz;
-    const a = dx * dx + dz * dz;
-    const b = ox * dx + oz * dz;
-    const c = ox * ox + oy * oy + oz * oz - 1;
-    const inside = b * b - a * c;
-    if (inside < 0) continue;
-    const distance = (-b - Math.sqrt(inside)) / a;
-    if (distance >= nearest) continue;
-    nearest = distance;
-    hit = part;
-    const nx = (ox + dx * distance) / rx;
-    const ny = oy / ry;
-    const nz = (oz + dz * distance) / rz;
-    const facing = (nx * light[0] + ny * light[1] + nz * light[2]) / Math.hypot(nx, ny, nz);
-    shade = Math.max(0, facing);
+// Where the album sleeve is right now: a square box that sways and turns.
+function sleeve(time, width, height) {
+  const sway = Math.sin(time * 0.9);
+  const yaw = sway * 0.75;
+  const home = Math.max(width * 0.24, height * 0.58);
+  return {
+    home,
+    x: home + sway * height * 0.12,
+    y: height * 0.5,
+    half: height * 0.47,
+    cos: Math.cos(yaw),
+    sin: Math.sin(yaw),
+    depth: height * 1.7,
+  };
+}
+
+// Looks through one cell at the sleeve and returns what it sees, if anything.
+// A thin blank gap around it keeps it apart from the letters.
+function coverCell(view, x, y, gap) {
+  const { half, cos, sin, depth } = view;
+  const dx = (x - view.x) / depth;
+  const dy = (y - view.y) / depth;
+  // Front face: the plane through the center turned by yaw.
+  const t = (depth * cos) / (cos + dx * sin);
+  const across = dx * t * cos + (depth - t) * sin;
+  const down = dy * t;
+  if (Math.abs(across) <= half && Math.abs(down) <= half) {
+    const u = Math.min(COVER_PIXELS - 1, Math.floor(((across / half + 1) / 2) * COVER_PIXELS));
+    const v = Math.min(COVER_PIXELS - 1, Math.floor(((down / half + 1) / 2) * COVER_PIXELS));
+    // Dark art is lifted a little so it doesn't sink into the backdrop.
+    return shade(cover[v * COVER_PIXELS + u].map((value) => 50 + value * 0.72), 1 - Math.abs(sin) * 0.2);
   }
-  if (!hit) return [BACKDROP, "#000"];
-  const level = Math.min(SHADES.length - 1, Math.floor((1 - shade) * SHADES.length));
-  const glow = 1.05 - (level / (SHADES.length - 1)) * 0.5;
-  const [r, g, b] = hit.color.map((value) => Math.min(255, Math.round(value * glow)));
-  return [hit.char || SHADES[level], `rgb(${r}, ${g}, ${b})`];
+  if (Math.abs(across) <= half + (gap * 1.5) / cos && Math.abs(down) <= half + gap) return [" ", ""];
+  return null;
+}
+
+function titleCell(col, row, rows) {
+  const amount = title.cells[row * title.cols + (((col % title.cols) + title.cols) % title.cols)];
+  if (amount < 0.45) return null;
+  return shade(accent, 1.08 - (row / rows) * 0.3);
+}
+
+function shade(color, light) {
+  const lit = color.map((value) => Math.min(255, Math.round((value * light) / 12) * 12));
+  const bright = (lit[0] * 0.3 + lit[1] * 0.59 + lit[2] * 0.11) / 255;
+  const level = Math.min(SHADES.length - 1, Math.floor((1 - bright) * SHADES.length));
+  return [SHADES[level], `rgb(${lit})`];
 }
 
 function loop(time) {
   frame = requestAnimationFrame(loop);
   if (!grid || time - lastDraw < FRAME_MS) return;
+  clock += Math.min(time - lastDraw, 100) / 1000;
   lastDraw = time;
-  draw(time);
+  draw();
 }
 
 // Runs only while someone can see it, and holds still for reduced motion.
@@ -174,13 +217,15 @@ function play() {
   if (onScreen && !document.hidden && !calm.matches) frame = requestAnimationFrame(loop);
 }
 
-const resized = new ResizeObserver(fit);
-resized.observe(canvas);
-resized.observe(player);
+new ResizeObserver(fit).observe(canvas);
 new IntersectionObserver(([entry]) => {
   onScreen = entry.isIntersecting;
   play();
 }).observe(canvas);
 document.addEventListener("visibilitychange", play);
 calm.addEventListener("change", play);
+document.fonts.load('900 100px "Site Font"').then(() => {
+  drawTitle();
+  if (grid) draw();
+});
 play();
